@@ -128,6 +128,22 @@ class GlobalTagByNameDetailAPIView(WriteAuthMixin, RetrieveAPIView):
         return super().retrieve(request, *args, **kwargs)
 
 
+class GlobalTagByNameInfoAPIView(WriteAuthMixin, RetrieveAPIView):
+    """Retrieve GlobalTag metadata by name: no nested payload lists,
+    payload list / IOV counts computed in the database.
+    """
+    serializer_class = GlobalTagBrowseSerializer
+    lookup_url_kwarg = 'globalTagName'
+
+    def get_object(self):
+        return get_object_or_404(
+            GlobalTag.objects.select_related('status').annotate(
+                payload_lists_count=Count('payload_lists', distinct=True),
+                payload_iov_count=Count('payload_lists__payload_iov', distinct=True),
+            ),
+            name=self.kwargs.get('globalTagName'))
+
+
 class TimeoutListAPIView(WriteAuthMixin, ListAPIView):
     """Test endpoint that simulates a long-running request (30 min timeout)."""
 

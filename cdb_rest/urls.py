@@ -1,7 +1,7 @@
 from django.urls import path
 from cdb_rest.views import GlobalTagListCreationAPIView, GlobalTagDetailAPIView, GlobalTagStatusCreationAPIView
 from cdb_rest.views import GlobalTagsListAPIView, GlobalTagsPayloadListsListAPIView, GlobalTagByNameDetailAPIView,\
-    GlobalTagsDetailedListAPIView
+    GlobalTagsDetailedListAPIView, GlobalTagByNameInfoAPIView
 from cdb_rest.views import PayloadListListCreationAPIView, PayloadTypeListCreationAPIView,\
     PayloadIOVListCreationAPIView, PayloadListDetailAPIView
 from cdb_rest.views import PayloadIOVsORMMaxListAPIView, PayloadIOVsORMOrderByListAPIView, PayloadIOVsSQLListAPIView,\
@@ -57,7 +57,7 @@ urlpatterns = [
     # Readable aliases (same views, human-friendly URLs)
     path('global-tags', GlobalTagsDetailedListAPIView.as_view(), name="global_tags_list_alias"),
     path('global-tags/statuses', GlobalTagStatusCreationAPIView.as_view(), name="global_tag_status_alias"),
-    path('global-tags/<str:globalTagName>', GlobalTagByNameDetailAPIView.as_view(), name="global_tag_by_name_alias"),
+    path('global-tags/<str:globalTagName>', GlobalTagByNameInfoAPIView.as_view(), name="global_tag_by_name_info"),
     path('global-tags/<str:globalTagName>/payload-lists', GlobalTagsPayloadListsListAPIView.as_view(), name="gt_payload_lists_alias"),
     path('global-tags/<str:globalTagName>/clone/<str:cloneName>', GlobalTagCloneAPIView.as_view(), name="clone_global_tag_alias"),
     path('global-tags/<str:globalTagName>/change-status/<str:newStatus>', GlobalTagChangeStatusAPIView.as_view(), name="gt_change_status_alias"),
