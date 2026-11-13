@@ -29,7 +29,7 @@ from cdb_rest.serializers import (
     PayloadListCreateSerializer, PayloadListReadSerializer,
     PayloadTypeSerializer, PayloadIOVSerializer,
     PayloadListSerializer, PayloadListReadShortSerializer,
-    GlobalTagBrowseSerializer, PayloadListBrowseSerializer,
+    GlobalTagBrowseSerializer, GlobalTagInfoSerializer, PayloadListBrowseSerializer,
     PayloadIOVBrowseSerializer
 )
 import cdb_rest.queries
@@ -132,7 +132,7 @@ class GlobalTagByNameInfoAPIView(WriteAuthMixin, RetrieveAPIView):
     """Retrieve GlobalTag metadata by name: no nested payload lists,
     payload list / IOV counts computed in the database.
     """
-    serializer_class = GlobalTagBrowseSerializer
+    serializer_class = GlobalTagInfoSerializer
     lookup_url_kwarg = 'globalTagName'
 
     def get_object(self):

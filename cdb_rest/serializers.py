@@ -121,6 +121,20 @@ class GlobalTagBrowseSerializer(serializers.ModelSerializer):
         fields = ("id", "name", "author", "status", "payload_lists_count", "payload_iov_count", "created", "updated")
 
 
+class GlobalTagStatusNestedSerializer(serializers.ModelSerializer):
+    """Status object as rendered by the legacy depth=1 GT detail response."""
+
+    class Meta:
+        model = GlobalTagStatus
+        fields = ("id", "name", "description", "created")
+
+
+class GlobalTagInfoSerializer(GlobalTagBrowseSerializer):
+    """GT metadata with counts; status nested as in the legacy detail response."""
+
+    status = GlobalTagStatusNestedSerializer(read_only=True)
+
+
 class PayloadListBrowseSerializer(serializers.ModelSerializer):
     """PayloadList without nested IOVs; iov_count comes from queryset annotation."""
 
