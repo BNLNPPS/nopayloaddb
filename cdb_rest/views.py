@@ -347,7 +347,12 @@ class GlobalTagsListAPIView(WriteAuthMixin, ListAPIView):
     serializer_class = GlobalTagListSerializer
 
     def get_queryset(self):
-        return GlobalTag.objects.all()
+        # Annotate the PayloadList count in the same scan that fetches the GlobalTags
+        # (single multi-valued join, no fan-out). PayloadIOV counts are resolved
+        # separately below to avoid a per-row COUNT over the (very large) PayloadIOV table.
+        return GlobalTag.objects.select_related("status").annotate(
+            payload_lists_count_annotated=Count("payload_lists")
+        )
 
     def list(self, request):
         if 'page' in request.query_params:
@@ -370,8 +375,20 @@ class GlobalTagsListAPIView(WriteAuthMixin, ListAPIView):
                 },
                 default_sort='name',
             )
-        queryset = self.get_queryset()
-        serializer = GlobalTagListSerializer(queryset, many=True)
+        global_tags = list(self.get_queryset())
+
+        # One grouped aggregate over PayloadIOV -> {global_tag_id: piov_count},
+        # instead of one COUNT query per GlobalTag (the source of the timeout on
+        # instances with tens of millions of PayloadIOVs, see issue #22).
+        piov_counts = dict(
+            PayloadIOV.objects
+            .values_list("payload_list__global_tag_id")
+            .annotate(count=Count("id"))
+        )
+        for gt in global_tags:
+            gt.payload_iov_count_annotated = piov_counts.get(gt.id, 0)
+
+        serializer = GlobalTagListSerializer(global_tags, many=True)
         return Response(serializer.data)
 
 
@@ -621,7 +638,9 @@ class PayloadIOVListCreationAPIView(WriteAuthMixin, ListCreateAPIView):
         data = request.data
 
         plugin = load_permission_plugin()
-        target_object = {"object": "GlobalTag", "role": "createpayload", "name": data.get('payload_url', '')}
+        # From the body: the 'piov' route has no URL params. '' not None, for re.fullmatch.
+        target_object = {"object": "GlobalTag", "role": "createpayload",
+                         "name": data.get('payload_url') or ''}
         if not plugin.has_permission(request, target_object):
             return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
 
@@ -957,6 +976,13 @@ class PayloadIOVAttachAPIView(WriteAuthMixin, UpdateAPIView):
             p_list = PayloadList.objects.get(name=data['payload_list'])
         except KeyError:
             return Response({"detail": "PayloadList not found."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+        # From p_list: the body has no global_tag, so the check runs after the lookup.
+        plugin = load_permission_plugin()
+        target_object = {"object": "GlobalTag", "role": "createiov",
+                         "name": p_list.global_tag.name if p_list.global_tag else ''}
+        if not plugin.has_permission(request, target_object):
+            return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
         try:
             piov = PayloadIOV.objects.get(id=data['piov_id'])
         except KeyError:
