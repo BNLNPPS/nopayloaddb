@@ -621,7 +621,9 @@ class PayloadIOVListCreationAPIView(WriteAuthMixin, ListCreateAPIView):
         data = request.data
 
         plugin = load_permission_plugin()
-        target_object = {"object": "GlobalTag", "role": "createpayload", "name": data.get('payload_url', '')}
+        # From the body: the 'piov' route has no URL params. '' not None, for re.fullmatch.
+        target_object = {"object": "GlobalTag", "role": "createpayload",
+                         "name": data.get('payload_url') or ''}
         if not plugin.has_permission(request, target_object):
             return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
 
@@ -667,10 +669,18 @@ class PayloadIOVBulkCreationAPIView(WriteAuthMixin, CreateAPIView):
 
     def create(self, request, *args, **kwargs):
         data = request.data
+        pl_names = {obj['payload_list'] for obj in data}
+        pl_map = {pl.name: pl for pl in PayloadList.objects.filter(name__in=pl_names)}
+        missing = pl_names - pl_map.keys()
+        if missing:
+            return Response(
+                {"detail": f"PayloadList not found: {', '.join(sorted(missing))}"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         batch = [PayloadIOV(id=None, payload_url=obj["payload_url"],
                             major_iov=obj["major_iov"], minor_iov=obj["minor_iov"],
                             major_iov_end=sys.maxsize, minor_iov_end=sys.maxsize,
-                            payload_list=PayloadList.objects.get(name=obj['payload_list']),
+                            payload_list=pl_map[obj['payload_list']],
                             inserted=None,
                             comb_iov=Decimal(Decimal(obj["major_iov"]) + Decimal(obj["minor_iov"]) / 10 ** 19))
                  for obj in data]
@@ -957,6 +967,13 @@ class PayloadIOVAttachAPIView(WriteAuthMixin, UpdateAPIView):
             p_list = PayloadList.objects.get(name=data['payload_list'])
         except KeyError:
             return Response({"detail": "PayloadList not found."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+        # From p_list: the body has no global_tag, so the check runs after the lookup.
+        plugin = load_permission_plugin()
+        target_object = {"object": "GlobalTag", "role": "createiov",
+                         "name": p_list.global_tag.name if p_list.global_tag else ''}
+        if not plugin.has_permission(request, target_object):
+            return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
         try:
             piov = PayloadIOV.objects.get(id=data['piov_id'])
         except KeyError:
