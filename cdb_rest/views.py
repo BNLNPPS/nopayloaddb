@@ -145,10 +145,22 @@ class GlobalTagByNameInfoAPIView(WriteAuthMixin, RetrieveAPIView):
 
 
 class TimeoutListAPIView(WriteAuthMixin, ListAPIView):
-    """Test endpoint that simulates a long-running request (30 min timeout)."""
+    """Test endpoint that simulates a long-running request by sleeping.
 
-    def list(self, request):
-        time.sleep(1800)
+    Accepts an optional duration in seconds (``/timeout/<seconds>``), clamped
+    to ``MAX_TIMEOUT_SECONDS`` so a caller cannot hold a worker indefinitely.
+    Without a parameter it falls back to ``DEFAULT_TIMEOUT_SECONDS``.
+    """
+
+    DEFAULT_TIMEOUT_SECONDS = 1800
+    MAX_TIMEOUT_SECONDS = 1800
+
+    def list(self, request, *args, **kwargs):
+        seconds = self.kwargs.get('seconds')
+        if seconds is None:
+            seconds = self.DEFAULT_TIMEOUT_SECONDS
+        seconds = min(seconds, self.MAX_TIMEOUT_SECONDS)
+        time.sleep(seconds)
         return Response()
 
 
@@ -621,7 +633,9 @@ class PayloadIOVListCreationAPIView(WriteAuthMixin, ListCreateAPIView):
         data = request.data
 
         plugin = load_permission_plugin()
-        target_object = {"object": "GlobalTag", "role": "createpayload", "name": data.get('payload_url', '')}
+        # From the body: the 'piov' route has no URL params. '' not None, for re.fullmatch.
+        target_object = {"object": "GlobalTag", "role": "createpayload",
+                         "name": data.get('payload_url') or ''}
         if not plugin.has_permission(request, target_object):
             return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
 
@@ -957,6 +971,13 @@ class PayloadIOVAttachAPIView(WriteAuthMixin, UpdateAPIView):
             p_list = PayloadList.objects.get(name=data['payload_list'])
         except KeyError:
             return Response({"detail": "PayloadList not found."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+        # From p_list: the body has no global_tag, so the check runs after the lookup.
+        plugin = load_permission_plugin()
+        target_object = {"object": "GlobalTag", "role": "createiov",
+                         "name": p_list.global_tag.name if p_list.global_tag else ''}
+        if not plugin.has_permission(request, target_object):
+            return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
         try:
             piov = PayloadIOV.objects.get(id=data['piov_id'])
         except KeyError:

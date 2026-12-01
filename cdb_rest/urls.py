@@ -15,6 +15,7 @@ from cdb_rest.views import TimeoutListAPIView
 from cdb_rest.views import cdb_web_view
 from cdb_rest.views import AuthDecisionAPIView
 from cdb_rest.views import PayloadListByNameAPIView
+from cdb_rest.query_optimization.api_views import SuggestionListAPIView, SuggestionDetailAPIView
 
 app_name = 'cdb_rest'
 
@@ -46,13 +47,18 @@ urlpatterns = [
     path('pl_attach', PayloadListAttachAPIView.as_view(), name="payload_list_attach"),
     path('piov_attach', PayloadIOVAttachAPIView.as_view(), name="payload_iov_list_attach"),
 
-    #path('payloadiovs_orm_orderby/', PayloadIOVsORMOrderByListAPIView.as_view(), name="payloadiovs_orm_orderby"),
-    #path('payloadiovs_orm_max/', PayloadIOVsORMMaxListAPIView.as_view(), name="payloadiovs_orm_max"),
+    # The three IOV lookup strategies bench/ compares; the ORM ones are for comparison only.
+    path('payloadiovs_orm_orderby/', PayloadIOVsORMOrderByListAPIView.as_view(), name="payloadiovs_orm_orderby"),
+    path('payloadiovs_orm_max/', PayloadIOVsORMMaxListAPIView.as_view(), name="payloadiovs_orm_max"),
     # path('payloadiovsrange/', PayloadIOVsRangesListAPIView.as_view(), name="payload_ranges_list"),
     path('payloadiovs/', PayloadIOVsSQLListAPIView.as_view(), name="payloadiovs"),
     path('user_settings/<str:name>/', CDBSettingAPIView.as_view()),
     path('timeout', TimeoutListAPIView.as_view(), name="timeout"),
+    path('timeout/<int:seconds>', TimeoutListAPIView.as_view(), name="timeout_seconds"),
     path('web/', cdb_web_view, name="cdb_web"),
+
+    path('ai/suggestions/', SuggestionListAPIView.as_view(), name="ai_suggestions"),
+    path('ai/suggestions/<int:pk>/', SuggestionDetailAPIView.as_view(), name="ai_suggestion_detail"),
 
     # Readable aliases (same views, human-friendly URLs)
     path('global-tags', GlobalTagsDetailedListAPIView.as_view(), name="global_tags_list_alias"),
