@@ -55,7 +55,8 @@ urlpatterns = [
     path('web/', cdb_web_view, name="cdb_web"),
 
     # Readable aliases (same views, human-friendly URLs)
-    path('global-tags', GlobalTagsDetailedListAPIView.as_view(), name="global_tags_list_alias"),
+    path('global-tags', GlobalTagsListAPIView.as_view(), name="global_tags_list_alias"),
+    path('global-tags/detailed', GlobalTagsDetailedListAPIView.as_view(), name="global_tags_detailed_list"),
     path('global-tags/statuses', GlobalTagStatusCreationAPIView.as_view(), name="global_tag_status_alias"),
     path('global-tags/<str:globalTagName>', GlobalTagByNameInfoAPIView.as_view(), name="global_tag_by_name_alias"),
     path('global-tags/<str:globalTagName>/payload-lists', GlobalTagsPayloadListsListAPIView.as_view(), name="gt_payload_lists_alias"),

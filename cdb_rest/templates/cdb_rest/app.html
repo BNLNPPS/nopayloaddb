@@ -847,7 +847,7 @@
     }
 
     function GlobalTagDetailPage({ name }) {
-      const { data, loading, error } = useFetch(`${API}/global-tags/${encodeURIComponent(name)}?light=1`);
+      const { data, loading, error } = useFetch(`${API}/global-tags/${encodeURIComponent(name)}`);
       const t = useServerTable('payload-lists', { defaultSort: 'name', extraParams: { global_tag: name } });
 
       const columns = [
@@ -868,11 +868,11 @@
             <div>
               <h1 style={{fontSize: 22, fontWeight: 600}}>{data.name}</h1>
             </div>
-            <span className={badgeClass(data.status)} style={{marginLeft: 8}}>{data.status}</span>
+            <span className={badgeClass(data.status && data.status.name)} style={{marginLeft: 8}}>{data.status && data.status.name}</span>
           </div>
           <div className="detail-meta">
             <div className="meta-card"><div className="label">Author</div><div className="value">{data.author || '—'}</div></div>
-            <div className="meta-card"><div className="label">Status</div><div className="value">{data.status}</div></div>
+            <div className="meta-card"><div className="label">Status</div><div className="value">{(data.status && data.status.name) || '—'}</div></div>
             <div className="meta-card"><div className="label">Payload Lists</div><div className="value">{data.payload_lists_count}</div></div>
             <div className="meta-card"><div className="label">IOVs</div><div className="value">{data.payload_iov_count}</div></div>
             <div className="meta-card"><div className="label">Created</div><div className="value mono">{formatDate(data.created)}</div></div>
