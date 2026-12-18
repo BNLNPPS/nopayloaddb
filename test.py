@@ -1,5 +1,6 @@
 import hashlib
 import os
+import sys
 import requests
 
 BASE_URL = os.environ.get("CDB_URL", "http://localhost:8000/api/cdb_rest")
@@ -8,11 +9,14 @@ HEADERS = {"Content-Type": "application/json"}
 if TOKEN:
     HEADERS["Authorization"] = f"Bearer {TOKEN}"
 
+ERRORS = []
+
 
 def post(api, obj):
     r = requests.post(f"{BASE_URL}/{api}", headers=HEADERS, json=obj)
     if not r.ok:
         print(f"  ERROR POST {api}: {r.status_code} {r.text}")
+        ERRORS.append(f"POST {api}")
         return {}
     return r.json()
 
@@ -21,6 +25,7 @@ def put(api, obj):
     r = requests.put(f"{BASE_URL}/{api}", headers=HEADERS, json=obj)
     if not r.ok:
         print(f"  ERROR PUT {api}: {r.status_code} {r.text}")
+        ERRORS.append(f"PUT {api}")
         return {}
     return r.json()
 
@@ -29,6 +34,7 @@ def get(api, params=None):
     r = requests.get(f"{BASE_URL}/{api}", headers=HEADERS, params=params)
     if not r.ok:
         print(f"  ERROR GET {api}: {r.status_code} {r.text}")
+        ERRORS.append(f"GET {api}")
         return {}
     return r.json()
 
@@ -177,4 +183,6 @@ def populate():
 
 if __name__ == "__main__":
     populate()
+    if ERRORS:
+        sys.exit(f"\n{len(ERRORS)} request(s) failed")
 
