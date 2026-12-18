@@ -1,3 +1,4 @@
+import hashlib
 import os
 import requests
 
@@ -124,6 +125,8 @@ def populate():
     for iov_def in IOVS:
         piov = post("piov", {
             "payload_url": iov_def["payload_url"],
+            # nopayloadclient sends an MD5 of the payload file; there is no file here, so hash the URL
+            "checksum": hashlib.md5(iov_def["payload_url"].encode()).hexdigest(),
             "major_iov": iov_def["major_iov"],
             "minor_iov": iov_def["minor_iov"],
             "major_iov_end": iov_def["major_iov_end"],
