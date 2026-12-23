@@ -39,11 +39,7 @@ def is_invalid_iov_range_continuous(data):
 #    )
 
 def is_conflicting_iov_discrete(piov, major_iov_end, minor_iov_end):
-    return (
-        (piov.major_iov <= major_iov_end) or
-        ((piov.major_iov == major_iov_end) and
-         ((piov.minor_iov <= minor_iov_end) or (minor_iov_end is None)))
-    )
+    return (piov.major_iov, piov.minor_iov) <= (major_iov_end, minor_iov_end)
 
 
 def is_conflicting_iov_continuous(piov, major_iov_end, minor_iov_end):
