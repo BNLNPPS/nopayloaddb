@@ -3,6 +3,7 @@ from rest_framework.authentication import BaseAuthentication
 from rest_framework import exceptions
 from django.conf import settings
 from types import SimpleNamespace
+from .auth_headers import parse_bearer_token
 
 class CustomJWTAuthentication(BaseAuthentication):
     """
@@ -15,10 +16,11 @@ class CustomJWTAuthentication(BaseAuthentication):
             raise exceptions.AuthenticationFailed('Authentication credentials were not provided')
 
         try:
-            bearer, access_token = authorization_header.split(' ')
-            if bearer != 'Bearer':
-                raise exceptions.AuthenticationFailed('Wrong access_token format')
-           
+            access_token = parse_bearer_token(authorization_header)
+        except ValueError:
+            raise exceptions.AuthenticationFailed('Wrong access_token format')
+
+        try:
             payload = jwt.decode(
                 access_token,
                 settings.SECRET_KEY.encode("utf-8"),
