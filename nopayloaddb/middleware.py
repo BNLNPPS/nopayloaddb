@@ -14,7 +14,8 @@ class RequestMiddleware:
     def __call__(self, request):
         # Save the request in the local thread storage
         _request_local.request = request
-        response = self.get_response(request)
-        # Clear the request after processing to avoid conflicts
-        _request_local.request = None
-        return response
+        try:
+            return self.get_response(request)
+        finally:
+            # Clear the request even when processing raises an exception.
+            _request_local.request = None
