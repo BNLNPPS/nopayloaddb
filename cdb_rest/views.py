@@ -897,6 +897,9 @@ class PayloadListAttachAPIView(WriteAuthMixin, UpdateAPIView):
         except KeyError:
             return Response({"detail": "GlobalTag not found."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
+        if p_list.global_tag and p_list.global_tag.status.name == 'frozen':
+            return Response({"detail": "Source Global Tag is frozen."}, status=status.HTTP_409_CONFLICT)
+
         pl_type = p_list.payload_type
 
         gt_status = GlobalTagStatus.objects.get(id=global_tag.status_id)
@@ -967,6 +970,10 @@ class PayloadIOVAttachAPIView(WriteAuthMixin, UpdateAPIView):
         target_object = {"object": "GlobalTag", "role": "createiov", "name": gt_name}
         if not plugin.has_permission(request, target_object):
             return Response({"detail": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
+
+        source_tag = piov.payload_list.global_tag if piov.payload_list else None
+        if source_tag and source_tag.status.name == 'frozen':
+            return Response({"detail": "Source Global Tag is frozen."}, status=status.HTTP_409_CONFLICT)
 
         is_gt_locked = False
         if p_list.global_tag:
