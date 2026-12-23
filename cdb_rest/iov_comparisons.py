@@ -1,6 +1,6 @@
 # iov_comparisons.py
 
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 
 # --- Strategy functions ---
@@ -86,7 +86,9 @@ def is_iov_end_inside_continuous(piov, major_iov_end, minor_iov_end):
 
 
 def compute_comb_iov(major_iov, minor_iov):
-    return Decimal(Decimal(major_iov) + Decimal(minor_iov) / 10 ** 19)
+    with localcontext() as context:
+        context.prec = 38
+        return Decimal(major_iov) + Decimal(minor_iov) / 10 ** 19
 
 
 

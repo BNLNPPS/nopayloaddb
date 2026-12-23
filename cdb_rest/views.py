@@ -2,7 +2,6 @@ import sys
 import time
 import random
 import logging
-from decimal import Decimal
 
 from django.conf import settings
 from django.db import transaction, connections
@@ -672,7 +671,7 @@ class PayloadIOVBulkCreationAPIView(WriteAuthMixin, CreateAPIView):
                             major_iov_end=sys.maxsize, minor_iov_end=sys.maxsize,
                             payload_list=PayloadList.objects.get(name=obj['payload_list']),
                             inserted=None,
-                            comb_iov=Decimal(Decimal(obj["major_iov"]) + Decimal(obj["minor_iov"]) / 10 ** 19))
+                            comb_iov=compute_comb_iov(obj["major_iov"], obj["minor_iov"]))
                  for obj in data]
 
         PayloadIOV.objects.bulk_create(batch)
@@ -774,7 +773,7 @@ class PayloadIOVsORMMaxListAPIView(WriteAuthMixin, ListAPIView):
         minor_iov = self.request.GET.get('minorIOV')
 
         tmp1 = PayloadIOV.objects.filter(payload_list__global_tag__name=gt_name) \
-            .filter(comb_iov__lte=Decimal(Decimal(major_iov) + Decimal(minor_iov) / 10 ** 19)) \
+            .filter(comb_iov__lte=compute_comb_iov(major_iov, minor_iov)) \
             .values('payload_list_id').annotate(max_comb_iov=Max('comb_iov'))
 
         q_statement = Q()
@@ -798,7 +797,7 @@ class PayloadIOVsORMOrderByListAPIView(WriteAuthMixin, ListAPIView):
         minor_iov = self.request.GET.get('minorIOV')
 
         queryset = PayloadIOV.objects.filter(payload_list__global_tag__name=gt_name) \
-            .filter(comb_iov__lte=Decimal(Decimal(major_iov) + Decimal(minor_iov) / 10 ** 19)) \
+            .filter(comb_iov__lte=compute_comb_iov(major_iov, minor_iov)) \
             .order_by('payload_list_id', '-comb_iov').distinct('payload_list_id')
         return queryset
 
@@ -1047,7 +1046,7 @@ class PayloadIOVAttachAPIView(WriteAuthMixin, UpdateAPIView):
                     third_piov = piovs[0]
                     third_piov.major_iov = piov.major_iov_end
                     third_piov.minor_iov = piov.minor_iov_end
-                    third_piov.comb_iov = Decimal(Decimal(third_piov.major_iov) + Decimal(third_piov.minor_iov) / 10 ** 19)
+                    third_piov.comb_iov = compute_comb_iov(third_piov.major_iov, third_piov.minor_iov)
                     third_piov.major_iov_end = major_iov_end + offset
                     third_piov.minor_iov_end = minor_iov_end + offset
                     third_piov.id = None
@@ -1061,11 +1060,11 @@ class PayloadIOVAttachAPIView(WriteAuthMixin, UpdateAPIView):
                 if iov_config['is_conflicting_iov_end'](piov, major_iov_end, minor_iov_end):
                     piovs[0].major_iov = piov.major_iov_end
                     piovs[0].minor_iov = piov.minor_iov_end
-                    piovs[0].comb_iov = Decimal(Decimal(piovs[0].major_iov) + Decimal(piovs[0].minor_iov) / 10 ** 19)
+                    piovs[0].comb_iov = compute_comb_iov(piovs[0].major_iov, piovs[0].minor_iov)
                     piovs[0].save(update_fields=['major_iov', 'minor_iov', 'comb_iov'])
 
         piov.payload_list = p_list
-        piov.comb_iov = Decimal(Decimal(piov.major_iov) + Decimal(piov.minor_iov) / 10 ** 19)
+        piov.comb_iov = compute_comb_iov(piov.major_iov, piov.minor_iov)
 
         serializer = PayloadIOVSerializer(instance=piov, data=model_to_dict(piov))
         serializer.is_valid(raise_exception=True)
