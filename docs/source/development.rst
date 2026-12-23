@@ -122,19 +122,15 @@ Key components:
 Testing
 -------
 
-The project uses Django's test framework with django-nose for coverage reporting
-(configured in ``nopayloaddb/test_settings.py`` via ``NOSE_ARGS``).
+The project uses Django's built-in test runner.
 
 .. code-block:: bash
 
    # Run all tests
    python manage.py test
 
-   # Run a specific test module
-   python manage.py test cdb_rest.tests.test_models
-
-   # Run with coverage
-   python manage.py test --with-coverage --cover-package=cdb_rest
+   # Run tests in the cdb_rest app
+   python manage.py test cdb_rest
 
 Example API test — note that ``status`` is the **name** of an existing
 ``GlobalTagStatus`` and the create endpoint responds with ``200``:

@@ -42,7 +42,6 @@ INSTALLED_APPS = [
 
     'cdb_rest'
 
-#   'django_nose'
 ]
 
 MIDDLEWARE = [
@@ -287,12 +286,3 @@ USE_TZ = False
 # https://docs.djangoproject.com/en/1.9/howto/static-files/
 
 STATIC_URL = '/static/'
-
-# Use nose to run all tests
-TEST_RUNNER = 'django_nose.NoseTestSuiteRunner'
-
-# Tell nose to measure coverage on the 'foo' and 'bar' apps
-NOSE_ARGS = [
-    '--with-coverage',
-    '--cover-package=cdb_rest',
-]
