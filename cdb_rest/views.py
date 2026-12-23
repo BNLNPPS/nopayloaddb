@@ -1019,7 +1019,7 @@ class PayloadIOVAttachAPIView(WriteAuthMixin, UpdateAPIView):
                 if piovs:
                     payload_url, major_iov, minor_iov, major_iov_end, minor_iov_end = \
                         piovs.values_list('payload_url', 'major_iov', 'minor_iov', 'major_iov_end', 'minor_iov_end')[0]
-                    if iov_config['is_conflicting_iov_end'](piov, major_iov_end, minor_iov_end):
+                    if iov_config['is_conflicting_iov_end'](piov, major_iov, minor_iov):
                         err_msg = "GT is LOCKED. You are attempting to insert IOV (major_iov,minor_iov,major_iov_end, " \
                                   "minor_iov_end) (%d,%d,%d,%d). Conflicts with existing IOV %s (%d,%d,%d,%d)" % \
                                   (piov.major_iov, piov.minor_iov, piov.major_iov_end, piov.minor_iov_end, payload_url,
@@ -1058,7 +1058,7 @@ class PayloadIOVAttachAPIView(WriteAuthMixin, UpdateAPIView):
                 'major_iov', 'minor_iov')
             if piovs:
                 major_iov, minor_iov = piovs.values_list('major_iov', 'minor_iov')[0]
-                if iov_config['is_conflicting_iov_end'](piov, major_iov_end, minor_iov_end):
+                if iov_config['is_conflicting_iov_end'](piov, major_iov, minor_iov):
                     piovs[0].major_iov = piov.major_iov_end
                     piovs[0].minor_iov = piov.minor_iov_end
                     piovs[0].comb_iov = Decimal(Decimal(piovs[0].major_iov) + Decimal(piovs[0].minor_iov) / 10 ** 19)
