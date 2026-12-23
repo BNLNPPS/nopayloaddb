@@ -1125,6 +1125,9 @@ class GlobalTagChangeStatusAPIView(WriteAuthMixin, UpdateAPIView):
         except KeyError:
             return Response({"detail": "GlobalTag Status not found."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
+        if gt.status.name == 'frozen':
+            return Response({"detail": "Global Tag is frozen."}, status=status.HTTP_409_CONFLICT)
+
         gt.status = gt_status
         serializer = GlobalTagCreateSerializer(instance=gt, data=model_to_dict(gt))
         serializer.is_valid(raise_exception=True)
