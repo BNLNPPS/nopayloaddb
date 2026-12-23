@@ -53,6 +53,17 @@ def is_conflicting_iov_continuous(piov, major_iov_end, minor_iov_end):
          ((piov.minor_iov < minor_iov_end) or (minor_iov_end is None)))
     )
 
+
+def is_conflicting_iov_tail_discrete(piov, major_iov_end, minor_iov_end):
+    """A new IOV cannot start at or before the previous IOV's end."""
+    return (piov.major_iov, piov.minor_iov) <= (major_iov_end, minor_iov_end)
+
+
+def is_conflicting_iov_tail_continuous(piov, major_iov_end, minor_iov_end):
+    """A new IOV cannot start before the previous IOV's end."""
+    return (piov.major_iov, piov.minor_iov) < (major_iov_end, minor_iov_end)
+
+
 def is_conflicting_iov_end_discrete(piov, major_iov, minor_iov):
     return (
         (piov.major_iov_end >= major_iov) or
@@ -97,6 +108,7 @@ IOV_MODE_CONFIG = {
         'next_iov_offset':    1,
         'is_invalid_iov_range':      is_invalid_iov_range_discrete,
         'is_conflicting_iov':        is_conflicting_iov_discrete,
+        'is_conflicting_iov_tail':   is_conflicting_iov_tail_discrete,
         'is_conflicting_iov_end':    is_conflicting_iov_end_discrete,
         'is_iov_end_inside':         is_iov_end_inside_discrete,   
 
@@ -105,6 +117,7 @@ IOV_MODE_CONFIG = {
         'next_iov_offset':    0,
         'is_invalid_iov_range':      is_invalid_iov_range_continuous,
         'is_conflicting_iov':        is_conflicting_iov_continuous,
+        'is_conflicting_iov_tail':   is_conflicting_iov_tail_continuous,
         'is_conflicting_iov_end':    is_conflicting_iov_end_continuous,
         'is_iov_end_inside':         is_iov_end_inside_continuous,
 
