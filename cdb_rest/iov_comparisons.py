@@ -54,19 +54,11 @@ def is_conflicting_iov_continuous(piov, major_iov_end, minor_iov_end):
     )
 
 def is_conflicting_iov_end_discrete(piov, major_iov, minor_iov):
-    return (
-        (piov.major_iov_end >= major_iov) or
-        ((piov.major_iov_end == major_iov) and 
-         ((piov.minor_iov_end >= minor_iov) or (minor_iov_end is None)))
-    )
+    return (piov.major_iov_end, piov.minor_iov_end) >= (major_iov, minor_iov)
 
 
 def is_conflicting_iov_end_continuous(piov, major_iov, minor_iov):
-    return (
-        (piov.major_iov_end > major_iov) or
-        ((piov.major_iov_end == major_iov) and 
-         ((piov.minor_iov_end > minor_iov) or (minor_iov_end is None)))
-    )
+    return (piov.major_iov_end, piov.minor_iov_end) > (major_iov, minor_iov)
 
 
 def is_iov_end_inside_discrete(piov, major_iov_end, minor_iov_end):
