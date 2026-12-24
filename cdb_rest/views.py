@@ -14,7 +14,7 @@ from django.shortcuts import get_object_or_404, render
 from rest_framework import status
 from rest_framework.generics import (
     ListCreateAPIView, CreateAPIView, ListAPIView,
-    UpdateAPIView, RetrieveAPIView, DestroyAPIView
+    RetrieveAPIView, DestroyAPIView
 )
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -875,7 +875,7 @@ class PayloadIOVsRangesListAPIView(WriteAuthMixin, ListAPIView):
         return Response(serializer.data)
 
 
-class PayloadListAttachAPIView(WriteAuthMixin, UpdateAPIView):
+class PayloadListAttachAPIView(WriteAuthMixin, APIView):
     """Attach a PayloadList to a GlobalTag. Detaches any existing list of the same PayloadType first."""
     serializer_class = PayloadListCreateSerializer
 
@@ -938,7 +938,7 @@ class PayloadListAttachAPIView(WriteAuthMixin, UpdateAPIView):
         return Response(ret)
 
 
-class PayloadIOVAttachAPIView(WriteAuthMixin, UpdateAPIView):
+class PayloadIOVAttachAPIView(WriteAuthMixin, APIView):
     """
     Attach a PayloadIOV to a PayloadList. Handles overlap resolution:
     - Locked GT: rejects conflicting IOVs (append-only), with special case for open-ended Online GT IOVs.
@@ -1097,7 +1097,7 @@ class PayloadIOVAttachAPIView(WriteAuthMixin, UpdateAPIView):
 
 # ── Status change views ──────────────────────────────────────────────────────
 
-class GlobalTagChangeStatusAPIView(WriteAuthMixin, UpdateAPIView):
+class GlobalTagChangeStatusAPIView(WriteAuthMixin, APIView):
     """Change a GlobalTag's status (e.g. unlocked -> locked -> frozen)."""
     serializer_class = GlobalTagCreateSerializer
 
