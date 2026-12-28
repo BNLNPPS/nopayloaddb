@@ -733,6 +733,47 @@ class PayloadListAttachAPIView(UpdateAPIView):
         return Response(ret)
 
 
+class GlobalTagDetachPayloadTypeAPIView(UpdateAPIView):
+    """Detach the PayloadList of a given PayloadType from a GlobalTag.
+
+    The PayloadList and its IOVs are preserved; only the link to the
+    GlobalTag is removed, as when pl_attach replaces a list of the same type.
+    Not permitted on locked or frozen GlobalTags.
+    """
+
+    @transaction.atomic
+    def put(self, request, *args, **kwargs):
+        gt_name = self.kwargs.get('globalTagName')
+        pt_name = self.kwargs.get('payloadTypeName')
+
+        try:
+            global_tag = GlobalTag.objects.get(name=gt_name)
+        except GlobalTag.DoesNotExist:
+            return Response({"detail": "GlobalTag %s not found." % gt_name}, status=status.HTTP_404_NOT_FOUND)
+
+        try:
+            payload_type = PayloadType.objects.get(name=pt_name)
+        except PayloadType.DoesNotExist:
+            return Response({"detail": "PayloadType %s not found." % pt_name}, status=status.HTTP_404_NOT_FOUND)
+
+        gt_status = GlobalTagStatus.objects.get(id=global_tag.status_id)
+        if gt_status.name in ('locked', 'frozen'):
+            return Response({"detail": "Global Tag is %s." % gt_status.name},
+                            status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+        attached = PayloadList.objects.filter(global_tag=global_tag, payload_type=payload_type)
+        detached_names = list(attached.values_list('name', flat=True))
+        if not detached_names:
+            return Response({"detail": "GlobalTag %s has no PayloadList of type %s attached." % (gt_name, pt_name)},
+                            status=status.HTTP_404_NOT_FOUND)
+
+        attached.update(global_tag=None)
+        global_tag.save()  # bump the GT updated timestamp
+
+        return Response({"detail": "PayloadList %s of type %s detached from GlobalTag %s."
+                         % (', '.join(detached_names), pt_name, gt_name)})
+
+
 class PayloadIOVAttachAPIView(UpdateAPIView):
     serializer_class = PayloadIOVSerializer
 

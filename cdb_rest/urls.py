@@ -6,6 +6,7 @@ from cdb_rest.views import PayloadListListCreationAPIView, PayloadTypeListCreati
 from cdb_rest.views import PayloadIOVsORMMaxListAPIView, PayloadIOVsORMOrderByListAPIView, PayloadIOVsSQLListAPIView,\
     PayloadIOVDetailAPIView
 from cdb_rest.views import PayloadListAttachAPIView, GlobalTagChangeStatusAPIView, PayloadIOVAttachAPIView
+from cdb_rest.views import GlobalTagDetachPayloadTypeAPIView
 from cdb_rest.views import PayloadIOVBulkCreationAPIView
 from cdb_rest.views import GlobalTagDeleteAPIView, PayloadIOVDeleteAPIView, PayloadTypeDeleteAPIView, PayloadListDeleteAPIView
 from cdb_rest.views import GlobalTagCloneAPIView
@@ -39,6 +40,7 @@ urlpatterns = [
     path('bulk_piov', PayloadIOVBulkCreationAPIView.as_view(), name="bulk_payload_iov"),
 
     path('pl_attach', PayloadListAttachAPIView.as_view(), name="payload_list_attach"),
+    path('global-tags/<str:globalTagName>/detach-payload-type/<str:payloadTypeName>', GlobalTagDetachPayloadTypeAPIView.as_view(), name="gt_detach_payload_type"),
     path('piov_attach', PayloadIOVAttachAPIView.as_view(), name="payload_iov_list_attach"),
 
     path('payloadiovs_orm_orderby/', PayloadIOVsORMOrderByListAPIView.as_view(), name="payloadiovs_orm_orderby"),
