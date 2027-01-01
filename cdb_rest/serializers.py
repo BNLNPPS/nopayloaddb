@@ -36,6 +36,21 @@ class PayloadListSerializer(serializers.ModelSerializer):
         fields = ("id", "name", "global_tag", "payload_type", "created")
 
 
+class PayloadIOVQuerySerializer(serializers.Serializer):
+    gtName = serializers.CharField(trim_whitespace=False)
+    majorIOV = serializers.IntegerField(
+        min_value=-(2**63), max_value=2**63 - 1
+    )
+    minorIOV = serializers.IntegerField(
+        min_value=-(2**63), max_value=2**63 - 1
+    )
+
+    def validate_gtName(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("This field may not be blank.")
+        return value
+
+
 class PayloadIOVSerializer(serializers.ModelSerializer):
 
     payload_list = serializers.SlugRelatedField(slug_field="name", read_only=True)
