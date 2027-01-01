@@ -785,8 +785,9 @@ Main Payload Query Endpoint
    **Alias of:** ``GET /api/cdb_rest/payloadiovs/`` (legacy path)
 
    :query gtName: Global tag name (required)
-   :query majorIOV: Major IOV value (required)
-   :query minorIOV: Minor IOV value (required)
+   :query majorIOV: Major IOV value as a signed 64-bit integer (required)
+   :query minorIOV: Minor IOV value as a signed 64-bit integer (required)
+   :statuscode 400: Missing or invalid required query parameters
    :query shape: Set to ``dict`` to receive a list of JSON objects instead of positional rows (optional)
 
    **Example Request:**

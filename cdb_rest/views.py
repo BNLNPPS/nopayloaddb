@@ -28,6 +28,7 @@ from cdb_rest.serializers import (
     GlobalTagStatusSerializer, GlobalTagListSerializer, GlobalTagDetailedSerializer,
     PayloadListCreateSerializer, PayloadListReadSerializer,
     PayloadTypeSerializer, PayloadIOVSerializer,
+    PayloadIOVQuerySerializer,
     PayloadListSerializer, PayloadListReadShortSerializer,
     GlobalTagBrowseSerializer, GlobalTagInfoSerializer, PayloadListBrowseSerializer,
     PayloadIOVBrowseSerializer
@@ -820,6 +821,10 @@ class PayloadIOVsSQLListAPIView(WriteAuthMixin, ListAPIView):
     """Get PayloadIOVs using raw SQL for performance. Distributes reads across read replicas."""
 
     def list(self, request):
+        serializer = PayloadIOVQuerySerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        params = serializer.validated_data
+
         read_dbs = [db for db in settings.DATABASES.keys() if db.startswith("read_db_")]
         read_db = random.choice(read_dbs) if read_dbs else "default"
 
@@ -827,9 +832,9 @@ class PayloadIOVsSQLListAPIView(WriteAuthMixin, ListAPIView):
 
         with connections[read_db].cursor() as cursor:
             cursor.execute(query,
-                           {'my_major_iov': self.request.GET.get('majorIOV'),
-                            'my_minor_iov': self.request.GET.get('minorIOV'),
-                            'my_gt': self.request.GET.get('gtName')})
+                           {'my_major_iov': params['majorIOV'],
+                            'my_minor_iov': params['minorIOV'],
+                            'my_gt': params['gtName']})
             if self.request.GET.get('shape') == 'dict':
                 columns = [col[0] for col in cursor.description]
                 result = [dict(zip(columns, row)) for row in cursor.fetchall()]
